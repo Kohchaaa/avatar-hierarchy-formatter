@@ -10,6 +10,7 @@
     "url": "https://github.com/Kohchaaa/avatar-hierarchy-formatter.git"
   },
   "vpmDependencies": {
+    "com.vrchat.avatars": "^3.10.2",
     "jp.kohchaaa.kohcha-ui": ">=0.0.0"
   },
   "keywords": [
