@@ -20,7 +20,8 @@ namespace Kohcha.AvatarHierarchyFormatter
             Judges.Add(new HeadIconJudge());
             Judges.Add(new HeadNameIconJudge());
             Judges.Add(new LightIconJudge());
-            Judges.Add(new AudioIconJudge());
+            // アイコンの登録を無効化しているので、判定だけ残すと後続のJudgeを止めてしまう
+            //Judges.Add(new AudioIconJudge());
             Judges.Add(new GestureManagerIconJudge());
             Judges.Add(new FaceEmoIconJudge());
             Judges.Add(new BodyMeshIconJudge());
