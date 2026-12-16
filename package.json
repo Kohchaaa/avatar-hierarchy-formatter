@@ -1,6 +1,6 @@
 {
   "name": "jp.kohchaaa.avatar-hierarchy-formatter",
-  "version": "0.0.3",
+  "version": "0.1.0",
   "displayName": "Avatar Hierarchy Formatter",
   "description": "Avatar Hierarchy Formatter",
   "unity": "2022.3",
@@ -10,6 +10,7 @@
     "url": "https://github.com/Kohchaaa/avatar-hierarchy-formatter.git"
   },
   "vpmDependencies": {
+    "com.vrchat.avatars": "^3.10.2",
     "jp.kohchaaa.kohcha-ui": ">=0.0.0"
   },
   "keywords": [

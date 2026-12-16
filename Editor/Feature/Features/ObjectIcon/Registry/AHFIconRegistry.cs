@@ -24,8 +24,8 @@ namespace Kohcha.AvatarHierarchyFormatter
             Register(new AHFIconEntry { Id = new AHFIconId("face_emo"),        DisplayName = "FaceEmo",         IconGUID = "99a70ea3c3234d143b42508981b35648" });
 
             // 暫定的にUnity組み込みアイコン
-            Register(new AHFIconEntry { Id = new AHFIconId("vrc_system"),      DisplayName = "VRC System",      IconPathOrName = "EditorSettings Icon" });
-            Register(new AHFIconEntry { Id = new AHFIconId("audio"),           DisplayName = "Audio",           IconPathOrName = "AudioSource Icon" });
+            //Register(new AHFIconEntry { Id = new AHFIconId("vrc_system"),      DisplayName = "VRC System",      IconPathOrName = "EditorSettings Icon" });
+            //Register(new AHFIconEntry { Id = new AHFIconId("audio"),           DisplayName = "Audio",           IconPathOrName = "AudioSource Icon" });
         }
 
         public static void Register(AHFIconEntry entry) => _entries[entry.Id] = entry;
