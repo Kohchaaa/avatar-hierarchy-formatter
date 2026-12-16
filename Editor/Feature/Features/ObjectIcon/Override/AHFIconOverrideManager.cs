@@ -167,7 +167,27 @@ namespace Kohcha.AvatarHierarchyFormatter
             }
         }
 
-        private static string GetGid(int instanceId) => GlobalObjectId.GetGlobalObjectIdSlow(instanceId).ToString();
+        // 一度も保存していないシーンのオブジェクトや、Play中に生成されたオブジェクトは
+        // assetGUIDが空のIDになり、どのオブジェクトでもほぼ同じ文字列になる。
+        // そのまま保存すると、1つに設定したアイコンが他のオブジェクトにも当たり、
+        // さらに今後作る未保存シーンにも当たり続けるので、ここで弾く
+        private static bool TryGetGid(int instanceId, out string id)
+        {
+            var gid = GlobalObjectId.GetGlobalObjectIdSlow(instanceId);
+            if (gid.identifierType == 0 || gid.assetGUID.Empty())
+            {
+                id = null;
+                return false;
+            }
+
+            id = gid.ToString();
+            return true;
+        }
+
+        /// <summary>
+        /// アイコンを上書きできるオブジェクトか。未保存のシーンにあるものは対象外
+        /// </summary>
+        public static bool CanOverride(int instanceId) => TryGetGid(instanceId, out _);
 
         // FirstOrDefault(e => ... id ...) だと、ラムダがローカルのidをキャプチャするため
         // 呼び出しのたびにクロージャが確保され、さらにIEnumerable<T>経由の列挙で
@@ -188,7 +208,12 @@ namespace Kohcha.AvatarHierarchyFormatter
 
         public static bool TryGetOverride(int instanceId, out AHFIconId iconId)
         {
-            string id = GetGid(instanceId);
+            if (!TryGetGid(instanceId, out string id))
+            {
+                iconId = default;
+                return false;
+            }
+
             var entry = FindEntry(id);
 
             if (entry != null)
@@ -201,9 +226,9 @@ namespace Kohcha.AvatarHierarchyFormatter
             return false;
         }
 
-        public static void SetOverride(int instanceId, AHFIconId iconId)
+        public static bool SetOverride(int instanceId, AHFIconId iconId)
         {
-            string id = GetGid(instanceId);
+            if (!TryGetGid(instanceId, out string id)) return false;
 
             var entry = _data.Entries.FirstOrDefault(e => e.GlobalObjectId == id);
             if (entry != null)
@@ -216,6 +241,7 @@ namespace Kohcha.AvatarHierarchyFormatter
             }
 
             Save();
+            return true;
         }
 
         public static int Count => _data.Entries.Count;
@@ -249,7 +275,7 @@ namespace Kohcha.AvatarHierarchyFormatter
 
         public static void RemoveOverride(int instanceId)
         {
-            string id = GetGid(instanceId);
+            if (!TryGetGid(instanceId, out string id)) return;
 
             _data.Entries.RemoveAll(e => e.GlobalObjectId == id);
 

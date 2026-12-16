@@ -27,6 +27,7 @@ namespace Kohcha.AvatarHierarchyFormatter
             GUI.skin.verticalScrollbar.fixedWidth + GUI.skin.verticalScrollbar.margin.left;
 
         private readonly int _instanceId;
+        private readonly bool _canOverride;
         private readonly List<AHFIconEntry> _builtinEntries;
         private readonly List<AHFIconEntry> _userEntries;
         private readonly GUIContent[] _builtinContents;
@@ -36,6 +37,7 @@ namespace Kohcha.AvatarHierarchyFormatter
         public AHFIconPickerPopup(int instanceId)
         {
             _instanceId = instanceId;
+            _canOverride = AHFIconOverrideManager.CanOverride(instanceId);
 
             var all = AHFIconRegistry.All.ToList();
             _builtinEntries = all.Where(e => !e.IsUserDefined).ToList();
@@ -71,8 +73,13 @@ namespace Kohcha.AvatarHierarchyFormatter
                 rect.height - Padding * 2f
             );
 
+            // 未保存のシーンでは上書きを保存できないので、ボタンの位置に理由を出してグリッドを無効にする
             var resetRect = new Rect(innerRect.x, innerRect.y, innerRect.width, ButtonHeight);
-            if (GUI.Button(resetRect, "自動判定に戻す"))
+            if (!_canOverride)
+            {
+                GUI.Label(resetRect, "シーンを保存すると設定できます", EditorStyles.centeredGreyMiniLabel);
+            }
+            else if (GUI.Button(resetRect, "自動判定に戻す"))
             {
                 AHFIconOverrideManager.RemoveOverride(_instanceId);
                 shouldClose = true;
@@ -103,9 +110,13 @@ namespace Kohcha.AvatarHierarchyFormatter
             _scroll = GUI.BeginScrollView(scrollRect, _scroll, viewRect);
 
             float y = 0f;
-            int clickedBuiltin = DrawSection("組み込み", _builtinContents, viewWidth, ref y);
-            y += Spacing;
-            int clickedUser = DrawSection("ユーザー", _userContents, viewWidth, ref y);
+            int clickedBuiltin, clickedUser;
+            using (new EditorGUI.DisabledScope(!_canOverride))
+            {
+                clickedBuiltin = DrawSection("組み込み", _builtinContents, viewWidth, ref y);
+                y += Spacing;
+                clickedUser = DrawSection("ユーザー", _userContents, viewWidth, ref y);
+            }
 
             GUI.EndScrollView();
 
